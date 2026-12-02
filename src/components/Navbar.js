@@ -1,76 +1,60 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useLayoutEffect, useRef, useState } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
+import { NAV } from '../data';
+import { useSite } from '../context';
 
 const Navbar = () => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const { isDark, toggleTheme } = useSite();
+  const location = useLocation();
+  const navRef = useRef(null);
+  const [indicator, setIndicator] = useState({ width: 0, x: 0 });
 
-  useEffect(() => {
-    // Check for saved theme preference
-    const savedTheme = localStorage.getItem('theme');
-    if (savedTheme === 'dark') {
-      setIsDarkMode(true);
-      document.documentElement.classList.add('dark');
-    }
-  }, []);
-
-  const toggleTheme = () => {
-    setIsDarkMode(!isDarkMode);
-    if (!isDarkMode) {
-      document.documentElement.classList.add('dark');
-      localStorage.setItem('theme', 'dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-      localStorage.setItem('theme', 'light');
-    }
-  };
-
-  const menuItems = [
-    { name: 'home', path: '/' },
-    { name: 'projects', path: '/projects' },
-    { name: 'blog', path: '/blogs' }
-  ];
+  useLayoutEffect(() => {
+    const update = () => {
+      const nav = navRef.current;
+      if (!nav) return;
+      const active = nav.querySelector('.nav-item.active');
+      if (!active) return;
+      setIndicator({ width: active.offsetWidth, x: active.offsetLeft });
+    };
+    update();
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, [location.pathname]);
 
   return (
-    <nav className="relative z-10 w-full">
-      <div className="p-4 md:p-8">
-        <div className="flex justify-between items-center">
-          {/* Menu Button - Only visible on mobile */}
-          <button 
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="md:hidden text-foreground dark:text-dark-foreground hover:text-muted dark:hover:text-dark-muted transition-colors tracking-wide lowercase"
-          >
-            {isMenuOpen ? 'close' : 'menu'}
-          </button>
+    <header className="pt-5 sm:pt-12 pb-4 sm:pb-6 flex items-center justify-between text-[13px]">
+      <button
+        type="button"
+        aria-label="Toggle theme"
+        onClick={toggleTheme}
+        className="group inline-flex items-center gap-2 py-1 px-2 -ml-2 rounded-md hover:bg-[var(--bg-hover)] transition-colors cursor-pointer"
+        style={{ color: 'var(--text-secondary)' }}
+      >
+        <span className="w-1.5 h-1.5 rounded-full transition-colors" style={{ backgroundColor: 'var(--text-muted)' }} />
+        <span className="group-hover:text-[var(--text-primary)] transition-colors">
+          {isDark ? 'light' : 'dark'}
+        </span>
+      </button>
 
-          {/* Theme Toggle */}
-          <button
-            onClick={toggleTheme}
-            className="text-foreground dark:text-dark-foreground hover:text-muted dark:hover:text-dark-muted transition-colors tracking-wide lowercase"
+      <nav ref={navRef} aria-label="Main Navigation" className="relative flex items-center gap-6 sm:gap-8">
+        {NAV.map((item) => (
+          <NavLink
+            key={item.path}
+            to={item.path}
+            end={item.path === '/'}
+            className={({ isActive }) => `nav-item py-1 cursor-pointer text-[13px] ${isActive ? 'active' : ''}`}
           >
-            {isDarkMode ? 'light' : 'dark'}
-          </button>
-
-          {/* Menu Items */}
-          <div className={`${isMenuOpen ? 'block' : 'hidden'} md:block absolute md:relative top-16 md:top-0 left-0 w-full md:w-auto bg-background dark:bg-dark-background md:bg-transparent`}>
-            <ul className="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-8 p-4 md:p-0">
-              {menuItems.map((item) => (
-                <li key={item.name}>
-                  <Link
-                    to={item.path}
-                    onClick={() => setIsMenuOpen(false)}
-                    className="text-foreground dark:text-dark-foreground hover:text-muted dark:hover:text-dark-muted transition-colors tracking-wide lowercase block"
-                  >
-                    {item.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </div>
-    </nav>
+            {item.name}
+          </NavLink>
+        ))}
+        <span
+          id="nav-indicator"
+          style={{ width: `${indicator.width}px`, transform: `translateX(${indicator.x}px)` }}
+        />
+      </nav>
+    </header>
   );
 };
 
-export default Navbar; 
+export default Navbar;

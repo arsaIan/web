@@ -11,16 +11,12 @@ module.exports = {
     },
     extend: {
       colors: {
-        // Light theme - Notebook colors
-        background: '#f8f6f1',
-        foreground: '#2d2d2d',
-        muted: '#666666',
-        'notebook-line': '#e8e4d9',
-        // Dark theme - Flat matte colors
-        'dark-background': '#1a1a1a',
-        'dark-foreground': '#e0e0e0',
-        'dark-muted': '#a0a0a0',
-        'dark-notebook-line': '#2d2d2d',
+        background: 'var(--bg-primary)',
+        foreground: 'var(--text-primary)',
+        muted: 'var(--text-muted)',
+        'dark-background': 'var(--bg-primary)',
+        'dark-foreground': 'var(--text-primary)',
+        'dark-muted': 'var(--text-muted)',
       },
       fontSize: {
         'xs': ['0.75rem', { lineHeight: '1.5rem' }],
