@@ -1,31 +1,46 @@
 import React from 'react';
-
-const links = [
-  { label: 'films', href: 'https://films.arsln.dev' },
-  { label: 'music', href: 'https://music.arsln.dev' },
-  { label: 'github', href: 'https://github.arsln.dev' },
-  { label: 'codeforces', href: 'https://codeforces.com/profile/arsln' },
-  { label: 'codechef', href: 'https://www.codechef.com/users/northpole' },
-  { label: 'email', href: 'mailto:contact@arsln.dev' },
-  { label: 'linkedin', href: 'https://linkedin.arsln.dev' },
-];
+import { EMAIL, LINKS } from '../data';
+import { useSite } from '../context';
 
 const Footer = () => {
+  const { showToast } = useSite();
+
+  const onLinkClick = async (event, link) => {
+    if (!link.copy) return;
+    event.preventDefault();
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+    } catch (_) {
+      const el = document.createElement('textarea');
+      el.value = EMAIL;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+    }
+    showToast(`copied to clipboard · ${EMAIL}`);
+  };
+
   return (
-    <footer className="relative z-10 p-4 md:p-8">
-      <nav className="flex flex-wrap gap-x-5 gap-y-2">
-        {links.map((link) => (
+    <footer
+      className="mt-auto pt-5 pb-6 sm:pt-6 sm:pb-11 border-t text-[12.5px]"
+      style={{ borderColor: 'var(--border-hairline)' }}
+    >
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5">
+        {LINKS.map((link) => (
           <a
             key={link.label}
             href={link.href}
-            target={link.href.startsWith('mailto:') ? undefined : '_blank'}
-            rel={link.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
-            className="text-sm tracking-wide lowercase text-muted dark:text-dark-muted hover:text-foreground dark:hover:text-dark-foreground transition-colors"
+            target={link.copy ? undefined : '_blank'}
+            rel={link.copy ? undefined : 'noopener noreferrer'}
+            onClick={(event) => onLinkClick(event, link)}
+            className="footer-item inline-flex items-center gap-1 cursor-pointer"
           >
-            {link.label}
+            <span className="footer-idx text-[10px]">{link.id}</span>
+            <span>{link.label}</span>
           </a>
         ))}
-      </nav>
+      </div>
     </footer>
   );
 };
