@@ -60,22 +60,26 @@ body {
 
 .architectural-grid {
   background-size: 64px 100%;
-  background-image: linear-gradient(
+  background-image: repeating-linear-gradient(
     to right,
-    var(--grid-line) 1px,
-    transparent 1px
+    transparent 0,
+    transparent 63px,
+    var(--grid-line) 63px,
+    var(--grid-line) 64px
   );
-  background-position: center top;
+  background-position: left top;
 }
 
 .architectural-grid-lit {
   background-size: 64px 100%;
-  background-image: linear-gradient(
+  background-image: repeating-linear-gradient(
     to right,
-    var(--grid-highlight) 1px,
-    transparent 1px
+    transparent 0,
+    transparent 63px,
+    var(--grid-highlight) 63px,
+    var(--grid-highlight) 64px
   );
-  background-position: center top;
+  background-position: left top;
   -webkit-mask-image: radial-gradient(
     340px circle at var(--mouse-x, 50%) var(--mouse-y, 35%),
     black 0%,

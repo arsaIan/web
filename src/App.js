@@ -60,8 +60,7 @@ const Shell = () => {
     <>
       <Atmosphere />
       <div
-        className="relative z-10 w-full max-w-[820px] mx-auto px-6 sm:px-12 min-h-svh flex flex-col border-x selection:bg-red-500/20 selection:text-red-400"
-        style={{ borderColor: 'var(--border-hairline)' }}
+        className="relative z-10 w-full max-w-[820px] mx-auto px-6 sm:px-12 min-h-svh flex flex-col selection:bg-red-500/20 selection:text-red-400"
       >
         <Navbar />
         <main className="flex-1 py-6 sm:py-16">
